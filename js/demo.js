@@ -6,19 +6,38 @@
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   function wait(ms){return new Promise(function(r){setTimeout(r,reduce?Math.min(ms,30):ms)})}
   var keys=Object.keys(SC),cur=keys[0],busy=false;
-  var tabs=document.getElementById('tabs'),run=document.getElementById('run'),inbox=document.getElementById('inbox'),flow=document.getElementById('flow'),sth=document.getElementById('sth'),stb=document.getElementById('stb');
+  var tabs=document.getElementById('tabs'),run=document.getElementById('run'),inbox=document.getElementById('inbox'),flow=document.getElementById('flow'),sth=document.getElementById('sth'),stb=document.getElementById('stb'),doneMsg=document.getElementById('doneMsg'),jump=document.getElementById('jump'),out=document.getElementById('out');
   var steps=[],links=[];
   keys.forEach(function(k){
     var b=document.createElement('button');b.type='button';b.textContent=k;b.setAttribute('role','tab');
+    b.id='tab-'+keys.indexOf(k);b.setAttribute('aria-controls','out');
     b.addEventListener('click',function(){if(!busy){cur=k;render()}});
     tabs.appendChild(b);
+  });
+  /* 方向鍵切換學院（WAI-ARIA tabs 模式） */
+  tabs.addEventListener('keydown',function(e){
+    if(busy)return;
+    var i=keys.indexOf(cur),n=keys.length,j=null;
+    if(e.key==='ArrowRight'||e.key==='ArrowDown')j=(i+1)%n;
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=(i-1+n)%n;
+    else if(e.key==='Home')j=0;
+    else if(e.key==='End')j=n-1;
+    if(j===null)return;
+    e.preventDefault();cur=keys[j];render();tabs.children[j].focus();
+  });
+  jump.addEventListener('click',function(e){
+    e.preventDefault();
+    out.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+    out.focus({preventScroll:true});
   });
   function rawLines(d,shown){
     return d.raw.map(function(l){return '<p class="ln'+(shown?' in':'')+'">'+l.replace(/\[\[(.+?)\]\]/g,'<mark>$1</mark>')+'</p>'}).join('');
   }
   function render(){
     var d=SC[cur];
-    Array.prototype.forEach.call(tabs.children,function(b){b.setAttribute('aria-selected',b.textContent===cur?'true':'false')});
+    Array.prototype.forEach.call(tabs.children,function(b){var on=b.textContent===cur;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
+    out.setAttribute('aria-labelledby','tab-'+keys.indexOf(cur));
+    doneMsg.textContent='';jump.hidden=true;
     inbox.innerHTML='<b>丟進來的資料</b>'+d.input;
     flow.innerHTML='';steps=[];links=[];
     d.steps.forEach(function(st,i){
@@ -72,7 +91,7 @@
   var fns=[s1,s2,s3,s4];
   run.addEventListener('click',async function(){
     var d=SC[cur];
-    setBusy(true);
+    setBusy(true);doneMsg.textContent='';jump.hidden=true;
     steps.forEach(function(s){s.className='step'});
     for(var i=0;i<fns.length;i++){
       if(i>0){var l=links[i-1];l.classList.add('go');await wait(450);l.classList.remove('go')}
@@ -81,6 +100,7 @@
       steps[i].className='step done';
     }
     run.textContent='再執行一次';setBusy(false);
+    doneMsg.textContent='範例已完成';jump.hidden=false;
   });
   render();
 })();

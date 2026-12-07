@@ -9,7 +9,7 @@
 ├── index.html          頁面內容
 ├── css/style.css       所有樣式（含設計色票與各區塊）
 └── js/
-    ├── config.js       網站設定（報名表單連結）
+    ├── config.js       網站設定（報名表單連結、聯絡信箱）
     ├── scenarios.js    工作流示範區的各學院情境資料
     ├── demo.js         示範區的互動與動畫
     └── main.js         共用行為（報名按鈕）
@@ -19,7 +19,8 @@
 
 | 想改什麼 | 改哪裡 |
 | --- | --- |
-| 報名表單連結 | `js/config.js` 的 `formUrl` |
+| 報名表單連結（填入後三個按鈕自動改為「立即報名」） | `js/config.js` 的 `formUrl` |
+| 承辦聯絡信箱（FAQ 與頁尾） | `js/config.js` 的 `contactEmail` |
 | 示範區的情境、步驟、結果 | `js/scenarios.js` |
 | 老師、助教、招生日期、FAQ 文字 | `index.html` 對應區塊 |
 | 顏色與字體 | `css/style.css` 最上方的 `:root` 變數 |
